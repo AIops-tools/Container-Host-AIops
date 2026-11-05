@@ -1,6 +1,6 @@
 {
   "id": "container-host-aiops",
-  "name": "Container Host AIops",
+  "name": "Docker / Portainer Host Operations",
   "description": "Governed Docker + Portainer container-host ops: reads, RCA analyses, guarded writes. 38 tools.",
   "skills": [
     "./skills"
