@@ -139,19 +139,33 @@ class ContainerHostConnection:
             )
 
     @staticmethod
-    def _parse(resp: Any) -> Any:
-        if not getattr(resp, "content", b""):
+    def _parse(resp: Any, method: str, path: str) -> Any:
+        read = method.upper() == "GET"
+        if not resp.content and not read:
             return {}
         try:
-            return resp.json()
-        except ValueError:
-            return {}
+            data = resp.json() if resp.content else None
+        except (ValueError, RecursionError):
+            if not read:
+                raise httpx.RemoteProtocolError(
+                    "Invalid write response. Verify the operation before retrying."
+                ) from None
+            raise ContainerHostApiError(
+                "Invalid JSON response. Check the API endpoint and any proxy or login page.",
+                status_code=resp.status_code, path=path,
+            ) from None
+        if data is None and read:
+            raise ContainerHostApiError(
+                "Expected JSON data, received an empty or null response.",
+                status_code=resp.status_code, path=path,
+            )
+        return data
 
     def request(self, method: str, path: str, **kwargs: Any) -> Any:
         """Issue a request against the raw base and return parsed JSON."""
         resp = self._raw_request(method, path, **kwargs)
         self._raise_for_status(resp, path)
-        return self._parse(resp)
+        return self._parse(resp, method, path)
 
     def request_raw(self, method: str, path: str, **kwargs: Any) -> bytes:
         """Issue a request against the raw base and return the response bytes."""

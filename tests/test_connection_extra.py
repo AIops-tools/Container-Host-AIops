@@ -1,6 +1,6 @@
 """Connection-layer tests (connection.py) over an injected fake httpx client.
 
-Covers the request pipeline (JSON parse, empty-body → {}, non-JSON → {}), the
+Covers the request pipeline (JSON parse, invalid read bodies raise), the
 teaching-error translation for every status class, transport-error wrapping, the
 raw-base verb helpers (get/post/put/delete) and the Docker verb helpers
 (docker_post / docker_delete), plus the ConnectionManager session cache. No live
@@ -67,15 +67,17 @@ def test_request_parses_json_object():
 
 
 @pytest.mark.unit
-def test_empty_body_parses_to_empty_dict():
+def test_empty_body_raises():
     conn = _docker_conn(_RecordingClient(_Resp(200, content=b"")))
-    assert conn.get("/empty") == {}
+    with pytest.raises(ContainerHostApiError):
+        conn.get("/empty")
 
 
 @pytest.mark.unit
-def test_non_json_body_degrades_to_empty_dict():
+def test_non_json_body_raises():
     conn = _docker_conn(_RecordingClient(_Resp(200, content=b"<html>", raise_json=True)))
-    assert conn.get("/html") == {}
+    with pytest.raises(ContainerHostApiError):
+        conn.get("/html")
 
 
 # ── teaching-error translation for every status class ────────────────────────
