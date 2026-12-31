@@ -30,9 +30,9 @@ Three flagship signature analyses, plus the guarded reads and writes around them
 It delivers container-host operations — reads and writes — accurately and
 efficiently, and records every one of them. It does **not** decide whether a
 write is allowed to happen. That is the agent's judgement, or the permission of
-the account you connect it with: point it at a Docker socket mounted read-only,
-or a Portainer account without write scope, and the writes fail at the server —
-the place that actually owns the permission.
+the account you connect it with. A read-only bind mount of the Docker socket
+still permits Docker API requests, including writes. For observation, use a
+Portainer account without write scope or enforce access at the daemon.
 
 So there is no read-only switch, no policy file, no approval gate to configure.
 MCP tools and platform CLI commands use the bundled audit path at `~/.container-host-aiops/audit.db`.
@@ -120,7 +120,7 @@ container-host-aiops container list --running  # running containers
 Run as an MCP server (stdio):
 
 ```bash
-export CONTAINER_HOST_AIOPS_MASTER_PASSWORD=...   # only needed for Portainer targets
+# Have your launcher inject CONTAINER_HOST_AIOPS_MASTER_PASSWORD before starting this process.
 container-host-aiops-mcp
 ```
 

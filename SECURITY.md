@@ -52,7 +52,7 @@ Destructive writes — `remove_container`, `prune_images`, `prune_volumes`,
 `recreate_stack` — are `risk_level=high` and accept a `dry_run` preview (prune
 previews **list what would be removed + reclaimable bytes** first). Whether such
 a write is permitted is not the skill's decision: control it with the account
-you connect (a read-only socket, a scope-limited Portainer token) or the agent's
+you connect (a scope-limited Portainer token or daemon-side authorization) or the agent's
 own judgement. `CONTAINER_HOST_AUDIT_APPROVED_BY` / `CONTAINER_HOST_AUDIT_RATIONALE`
 are optional audit annotations recorded on the row, never required.
 Lifecycle writes (`restart_container`, `stop_container`, `start_container`,
@@ -61,8 +61,7 @@ and record an undo token. `remove_container` captures the full inspect JSON
 before deletion for the audit trail.
 
 ### SSL/TLS Verification
-`verify_ssl` defaults to true; disable only for a self-signed Portainer / TLS
-Docker daemon in a lab. A unix-socket Docker target does not use TLS.
+`verify_ssl` defaults to true; trust the issuing CA and keep verification enabled. A unix-socket Docker target does not use TLS.
 
 ### Prompt-Injection Protection
 All host-returned text (container names, image tags, log lines, event text,
